@@ -1,0 +1,12 @@
+=== LAPORAN DAFTAR KUNCI (ID SAJA) - Grand Aston ===
+
+Daftar ID Customer:
+1. ACT-01
+2. ACT-02
+
+Daftar Kode Kamar:
+1. OBJ-D
+2. OBJ-E
+3. OBJ-A
+4. OBJ-B
+5. OBJ-C
