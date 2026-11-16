@@ -1,36 +1,40 @@
 package com.mycompany.cartflow;
 
 import java.util.Scanner;
-import com.mycompany.DapatDikemas;
 
 public class CartFlow {
 
-    public static int inputAngka(Scanner sc)
-            throws DataTidakValidException {
+    public static int inputAngka(Scanner sc) throws DataTidakValidException {
         try {
-            return Integer.parseInt(sc.nextLine());
+            return Integer.parseInt(sc.nextLine().trim());
         } catch (NumberFormatException e) {
             throw new DataTidakValidException("Input harus berupa angka!");
         }
     }
 
-    // Menambahkan barang: objek dibuat di sini (di luar Toko), lalu dimasukkan ke Toko (Aggregation)
-    public static void tambahBarang(Scanner sc, Toko toko)
-            throws DataTidakValidException {
+    // Membaca teks dan langsung memastikan tidak kosong
+    public static String inputTeks(Scanner sc, String label) throws DataTidakValidException {
+        System.out.print(label);
+        String teks = sc.nextLine().trim();
+        if (teks.isEmpty()) {
+            throw new DataTidakValidException(label.replace(":", "").trim() + " tidak boleh kosong!");
+        }
+        return teks;
+    }
+
+    public static int inputAngka(Scanner sc, String label) throws DataTidakValidException {
+        System.out.print(label);
+        return inputAngka(sc);
+    }
+
+    // Aggregation
+    public static void tambahBarang(Scanner sc, Toko toko) throws DataTidakValidException {
 
         System.out.println("\n========== TAMBAH BARANG ==========");
 
-        System.out.print("Nama Barang: ");
-        String nama = sc.nextLine();
-        if (nama.trim().isEmpty()) {
-            throw new DataTidakValidException("Nama barang tidak boleh kosong!");
-        }
-
-        System.out.print("Harga Barang: Rp");
-        int harga = inputAngka(sc);
-
-        System.out.print("Jumlah Barang: ");
-        int jumlah = inputAngka(sc);
+        String nama = inputTeks(sc, "Nama Barang: ");
+        int harga = inputAngka(sc, "Harga Barang: Rp");
+        int jumlah = inputAngka(sc, "Jumlah Barang: ");
 
         if (harga <= 0 || jumlah <= 0) {
             throw new DataTidakValidException("Harga dan jumlah harus lebih dari 0!");
@@ -43,45 +47,35 @@ public class CartFlow {
         System.out.println("4. Tas");
         System.out.println("5. Aksesoris");
 
-        System.out.print("Pilih Kategori: ");
-        int kategori = inputAngka(sc);
+        int kategori = inputAngka(sc, "Pilih Kategori: ");
 
         switch (kategori) {
             case 1: {
-                System.out.print("Ukuran Baju: ");
-                String ukuran = sc.nextLine();
-                System.out.print("Warna: ");
-                String warna = sc.nextLine();
+                String ukuran = inputTeks(sc, "Ukuran Baju: ");
+                String warna = inputTeks(sc, "Warna: ");
                 toko.tambahBarang(new Baju(nama, harga, jumlah, ukuran, warna));
                 break;
             }
             case 2: {
-                System.out.print("Ukuran Celana: ");
-                int ukuranCelana = inputAngka(sc);
-                System.out.print("Model Celana: ");
-                String model = sc.nextLine();
+                int ukuranCelana = inputAngka(sc, "Ukuran Celana: ");
+                String model = inputTeks(sc, "Model Celana: ");
                 toko.tambahBarang(new Celana(nama, harga, jumlah, ukuranCelana, model));
                 break;
             }
             case 3: {
-                System.out.print("Ukuran Sepatu: ");
-                int ukuranSepatu = inputAngka(sc);
-                System.out.print("Merek Sepatu: ");
-                String merek = sc.nextLine();
+                int ukuranSepatu = inputAngka(sc, "Ukuran Sepatu: ");
+                String merek = inputTeks(sc, "Merek Sepatu: ");
                 toko.tambahBarang(new Sepatu(nama, harga, jumlah, ukuranSepatu, merek));
                 break;
             }
             case 4: {
-                System.out.print("Bahan Tas: ");
-                String bahan = sc.nextLine();
-                System.out.print("Kapasitas Tas: ");
-                int kapasitas = inputAngka(sc);
+                String bahan = inputTeks(sc, "Bahan Tas: ");
+                int kapasitas = inputAngka(sc, "Kapasitas Tas (Liter): ");
                 toko.tambahBarang(new Tas(nama, harga, jumlah, bahan, kapasitas));
                 break;
             }
             case 5: {
-                System.out.print("Jenis Aksesoris: ");
-                String jenis = sc.nextLine();
+                String jenis = inputTeks(sc, "Jenis Aksesoris: ");
                 toko.tambahBarang(new Aksesoris(nama, harga, jumlah, jenis));
                 break;
             }
@@ -92,7 +86,7 @@ public class CartFlow {
         System.out.println("Barang berhasil ditambahkan!");
     }
 
-    // Mengelola data anggota (pengelolaan HashMap didelegasikan ke Toko)
+    // Mengelola data anggota
     public static void kelolaAnggota(Scanner sc, Toko toko) {
 
         boolean kembali = false;
@@ -107,50 +101,35 @@ public class CartFlow {
                 System.out.println("5. Tampilkan Semua Anggota");
                 System.out.println("6. Kembali");
 
-                System.out.print("Pilih Menu: ");
-                int menuA = inputAngka(sc);
+                int menuA = inputAngka(sc, "Pilih Menu: ");
 
                 String id;
                 String nama;
 
                 switch (menuA) {
                     case 1:
-                        System.out.print("Masukkan ID/NPM: ");
-                        id = sc.nextLine();
-                        System.out.print("Nama Anggota: ");
-                        nama = sc.nextLine();
-
-                        if (id.trim().isEmpty() || nama.trim().isEmpty()) {
-                            throw new DataTidakValidException("ID dan nama tidak boleh kosong!");
-                        }
-
-                        // Objek Anggota dibuat DI LUAR Toko, lalu disuntikkan (Aggregation)
+                        id = inputTeks(sc, "Masukkan ID/NPM: ");
+                        nama = inputTeks(sc, "Nama Anggota: ");
+                        // Aggregation: Anggota dibuat di luar Toko, lalu dimasukkan
                         toko.tambahAnggota(new Anggota(id, nama));
                         System.out.println("Anggota berhasil ditambahkan!");
                         break;
 
                     case 2:
-                        System.out.print("Masukkan ID/NPM: ");
-                        id = sc.nextLine();
+                        id = inputTeks(sc, "Masukkan ID/NPM: ");
                         toko.getAnggota(id); // cek keberadaan dulu
-                        System.out.print("Nama Baru: ");
-                        nama = sc.nextLine();
-                        if (nama.trim().isEmpty()) {
-                            throw new DataTidakValidException("Nama tidak boleh kosong!");
-                        }
+                        nama = inputTeks(sc, "Nama Baru: ");
                         toko.ubahNamaAnggota(id, nama);
                         System.out.println("Data anggota berhasil diubah!");
                         break;
 
                     case 3:
-                        System.out.print("Masukkan ID/NPM: ");
-                        id = sc.nextLine();
+                        id = inputTeks(sc, "Masukkan ID/NPM: ");
                         toko.cariAnggota(id);
                         break;
 
                     case 4:
-                        System.out.print("Masukkan ID/NPM: ");
-                        id = sc.nextLine();
+                        id = inputTeks(sc, "Masukkan ID/NPM: ");
                         toko.hapusAnggota(id);
                         System.out.println("Anggota berhasil dihapus!");
                         break;
@@ -174,7 +153,7 @@ public class CartFlow {
         }
     }
 
-    // Menu transaksi (ASSOCIATION): Anggota + Barang diteruskan ke TransaksiPembelian
+    // Transaksi
     public static void menuTransaksi(Scanner sc, Toko toko)
             throws DataTidakValidException, DataTidakDitemukanException {
 
@@ -184,26 +163,21 @@ public class CartFlow {
             throw new DataTidakDitemukanException("Belum ada barang untuk dibeli!");
         }
 
-        System.out.print("Masukkan ID/NPM Anggota: ");
-        String id = sc.nextLine();
+        String id = inputTeks(sc, "Masukkan ID/NPM Anggota: ");
         Anggota pembeli = toko.getAnggota(id);
 
         System.out.println("\nHalo, " + pembeli.getNama() + "! Pilih barang yang ingin dibeli:");
         toko.lihatSemuaBarang();
 
-        System.out.print("\nPilih nomor barang: ");
-        int nomor = inputAngka(sc);
-
+        int nomor = inputAngka(sc, "\nPilih nomor barang: ");
         Barang itemBeli = toko.getBarang(nomor - 1);
 
-        System.out.print("Jumlah yang dibeli: ");
-        int jumlah = inputAngka(sc);
+        int jumlah = inputAngka(sc, "Jumlah yang dibeli: ");
 
-        // ASSOCIATION: Anggota dan Barang hanya diteruskan sebagai parameter
         TransaksiPembelian.prosesBeli(pembeli, itemBeli, jumlah);
     }
 
-    // Data awal: 5 barang dan 3 anggota
+    // Data awal: 5 barang dan 3 anggota (hanya dipakai kalau belum ada file data)
     public static void isiDataAwal(Toko toko) {
         try {
             toko.tambahBarang(new Baju("Kemeja Flanel", 150000, 10, "L", "Merah"));
@@ -212,32 +186,35 @@ public class CartFlow {
             toko.tambahBarang(new Tas("Tas Ransel", 250000, 6, "Kanvas", 20));
             toko.tambahBarang(new Aksesoris("Topi Baseball", 75000, 15, "Topi"));
 
-            // Objek Anggota dibuat di luar, lalu dimasukkan ke Toko
             toko.tambahAnggota(new Anggota("23001", "Revan"));
             toko.tambahAnggota(new Anggota("23002", "Ika"));
             toko.tambahAnggota(new Anggota("23003", "Nadia"));
-        } catch (Exception e) {
+            System.out.println("-> [SYSTEM LOG] Data awal (5 barang, 3 anggota) berhasil dibuat.");
+        } catch (DataTidakValidException e) {
             System.out.println("Gagal mengisi data awal: " + e.getMessage());
         }
     }
 
-    // PROGRAM MAIN
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
 
-        // Class induk pengelola (Composition: Gudang dibuat di dalam constructor-nya)
         Toko toko = new Toko("CartFlow Fashion Store");
-        isiDataAwal(toko);
-
-        boolean isRunning = true;
 
         System.out.println("=================================");
         System.out.println("         SELAMAT DATANG");
         System.out.println("     CARTFLOW FASHION STORE");
         System.out.println("=================================");
 
+        // DESERIALIZATION otomatis saat program dimulai; data awal hanya kalau belum ada file
+        boolean berhasilMuat = toko.muatDataDariFile();
+        if (!berhasilMuat || toko.getJumlahBarang() == 0) {
+            isiDataAwal(toko);
+        }
+
         toko.bukaToko();
+
+        boolean isRunning = true;
 
         while (isRunning) {
             try {
@@ -251,10 +228,12 @@ public class CartFlow {
                 System.out.println("7. Kelola Data Anggota");
                 System.out.println("8. Info Toko (Gudang)");
                 System.out.println("9. Transaksi Pembelian");
-                System.out.println("10. Keluar");
+                System.out.println("10. Baca File Log Transaksi (File I/O Teks)");
+                System.out.println("11. Simpan Data ke File (Serialization)");
+                System.out.println("12. Muat Data dari File (Deserialization)");
+                System.out.println("13. Simpan & Keluar");
 
-                System.out.print("Pilih Menu: ");
-                int pilihan = inputAngka(sc);
+                int pilihan = inputAngka(sc, "Pilih Menu: ");
 
                 switch (pilihan) {
                     case 1:
@@ -269,7 +248,7 @@ public class CartFlow {
                         System.out.println("\n===== JUMLAH BARANG =====");
                         System.out.println("Jumlah jenis barang: " + toko.getJumlahBarang());
                         System.out.println("Total objek barang dibuat: "
-                                + Barang.totalBarangBerhasilDibuat);
+                                + Barang.getTotalBarangBerhasilDibuat());
                         break;
 
                     case 4:
@@ -281,17 +260,13 @@ public class CartFlow {
                         System.out.println("1. Berdasarkan Nama");
                         System.out.println("2. Berdasarkan Harga");
 
-                        System.out.print("Pilih: ");
-                        int cari = inputAngka(sc);
+                        int cari = inputAngka(sc, "Pilih: ");
 
                         if (cari == 1) {
                             System.out.print("Nama Barang: ");
-                            String nama = sc.nextLine();
-                            toko.cariBarang(nama);
+                            toko.cariBarang(sc.nextLine());
                         } else if (cari == 2) {
-                            System.out.print("Harga Barang: ");
-                            int harga = inputAngka(sc);
-                            toko.cariBarang(harga);
+                            toko.cariBarang(inputAngka(sc, "Harga Barang: "));
                         } else {
                             throw new DataTidakValidException("Pilihan pencarian tidak valid!");
                         }
@@ -319,14 +294,28 @@ public class CartFlow {
                         break;
 
                     case 8:
-                        toko.bukaToko(); // menampilkan komponen Composition
+                        toko.bukaToko();
                         break;
 
                     case 9:
-                        menuTransaksi(sc, toko); // Association
+                        menuTransaksi(sc, toko);
                         break;
 
                     case 10:
+                        toko.bacaLogTransaksi();
+                        break;
+
+                    case 11:
+                        toko.simpanDataKeFile();
+                        break;
+
+                    case 12:
+                        toko.muatDataDariFile();
+                        break;
+
+                    case 13:
+                        System.out.println("Menyimpan sesi sebelum keluar...");
+                        toko.simpanDataKeFile();
                         System.out.println("Terima kasih telah menggunakan CartFlow!");
                         isRunning = false;
                         break;

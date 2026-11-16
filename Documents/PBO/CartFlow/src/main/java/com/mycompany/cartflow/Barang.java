@@ -1,64 +1,96 @@
 package com.mycompany.cartflow;
 
+import java.io.Serializable;
+
 // Superclass
-public abstract class Barang {
+public abstract class Barang implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private static int totalBarangBerhasilDibuat = 0;
 
     private String nama;
     private int harga;
     private int jumlah;
-    
-    public static int totalBarangBerhasilDibuat = 0;
 
-    public Barang(String nama, int harga, int jumlah) {
+    public Barang(String nama, int harga, int jumlah) throws DataTidakValidException {
         setNama(nama);
-        setHargaBarang(harga);
+        setHarga(harga);
         setJumlah(jumlah);
         totalBarangBerhasilDibuat++;
     }
 
-    // Getter dan Setter Nama
+    public static int getTotalBarangBerhasilDibuat() {
+        return totalBarangBerhasilDibuat;
+    }
+
+    // Dipakai Toko setelah deserialization
+    static void sinkronkanTotal(int total) {
+        totalBarangBerhasilDibuat = total;
+    }
+
+    // Helper validasi untuk Barang dan subclass-nya
+    protected static String validasiTeks(String teks, String label)
+            throws DataTidakValidException {
+        if (teks == null || teks.trim().isEmpty()) {
+            throw new DataTidakValidException(label + " tidak boleh kosong!");
+        }
+        return teks.trim();
+    }
+
+    protected static int validasiPositif(int nilai, String label)
+            throws DataTidakValidException {
+        if (nilai <= 0) {
+            throw new DataTidakValidException(label + " harus lebih dari 0!");
+        }
+        return nilai;
+    }
+
     public String getNama() {
         return this.nama;
     }
-    public void setNama(String nama) {
-        if (nama == null || nama.trim().isEmpty()) {
-            System.out.println("Nama tidak boleh kosong.");
-            this.nama = "Barang Tanpa Nama";
-        } else {
-            this.nama = nama;
-        }
+
+    public void setNama(String nama) throws DataTidakValidException {
+        this.nama = validasiTeks(nama, "Nama barang");
     }
 
-    // Getter dan Setter Harga
-    public int getHargaBarang() {
+    public int getHarga() {
         return this.harga;
     }
-    public void setHargaBarang(int harga) {
-        if (harga < 0) {
-            System.out.println("Harga tidak boleh negatif, diatur ke 0.");
-            this.harga = 0;
-        } else {
-            this.harga = harga;
-        }
+
+    public void setHarga(int harga) throws DataTidakValidException {
+        this.harga = validasiPositif(harga, "Harga");
     }
 
-    // Getter dan Setter Jumlah
     public int getJumlah() {
         return this.jumlah;
     }
-    public void setJumlah(int jumlah) {
+
+    public void setJumlah(int jumlah) throws DataTidakValidException {
         if (jumlah < 0) {
-            System.out.println("Jumlah tidak boleh negatif, diatur ke 0.");
-            this.jumlah = 0;
-        } else {
-            this.jumlah = jumlah;
+            throw new DataTidakValidException("Jumlah tidak boleh negatif!");
         }
+        this.jumlah = jumlah;
     }
-    public int getTotalHarga() {
-        return getHargaBarang() * getJumlah();
+
+    public void kurangiStok(int banyak) throws DataTidakValidException {
+        if (banyak <= 0) {
+            throw new DataTidakValidException("Jumlah pembelian harus lebih dari 0!");
+        }
+        if (banyak > jumlah) {
+            throw new DataTidakValidException("Stok tidak cukup! Stok tersedia: " + jumlah);
+        }
+        jumlah -= banyak;
     }
+
+    public long getTotalHarga() {
+        return (long) harga * jumlah;
+    }
+
     public void tampilkanInfoBarang() {
-        System.out.printf("Nama: %-20s | Harga: Rp%-10d | Jumlah: %-3d | Total: Rp%d%n", this.nama, this.harga, this.jumlah, getTotalHarga());
+        System.out.printf("Nama: %-20s | Harga: Rp%-10d | Jumlah: %-3d | Total: Rp%d%n",
+                this.nama, this.harga, this.jumlah, getTotalHarga());
     }
+
     public abstract void prosesLayanan();
 }

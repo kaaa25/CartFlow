@@ -1,4 +1,4 @@
-package com.mycompany;
+package com.mycompany.cartflow;
 
 public interface DapatDikemas {
     void kemasBarang();

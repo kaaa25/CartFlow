@@ -1,25 +1,24 @@
 package com.mycompany.cartflow;
- 
-import com.mycompany.DapatDikemas;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class TransaksiPembelian {
- 
-    public static void prosesBeli(Anggota pembeli, Barang barang, int jumlah)throws DataTidakValidException {
- 
+
+    public static final String FILE_LOG = "log_transaksi.txt";
+
+    public static void prosesBeli(Anggota pembeli, Barang barang, int jumlah)
+            throws DataTidakValidException {
+
         if (pembeli == null || barang == null) {
             throw new DataTidakValidException("Pembeli dan barang harus ada!");
         }
- 
-        if (jumlah <= 0) {
-            throw new DataTidakValidException("Jumlah beli harus lebih dari 0!");
-        }
- 
-        if (jumlah > barang.getJumlah()) {
-            throw new DataTidakValidException("Stok tidak cukup! Stok tersedia: " + barang.getJumlah());
-        }
-        barang.setJumlah(barang.getJumlah() - jumlah);
-        int total = barang.getHargaBarang() * jumlah;
- 
+
+        barang.kurangiStok(jumlah);
+        long total = (long) barang.getHarga() * jumlah;
+
         System.out.println("\n========== STRUK PEMBELIAN ==========");
         System.out.println("Pembeli     : " + pembeli.getNama() + " (" + pembeli.getId() + ")");
         System.out.println("Barang      : " + barang.getNama());
@@ -35,6 +34,17 @@ public class TransaksiPembelian {
         if (barang instanceof BisaDiberiLabel) {
             ((BisaDiberiLabel) barang).beriLabel();
         }
+
+        // FILE I/O (WRITE)
+        String waktu = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String log = "[" + waktu + "] Pembeli: " + pembeli.getNama()
+                + " (" + pembeli.getId() + ") | Barang: " + barang.getNama()
+                + " | Jumlah: " + jumlah + " | Total: Rp" + total + "\n";
+        try (FileWriter pipaTulis = new FileWriter(FILE_LOG, true)) {
+            pipaTulis.write(log);
+        } catch (IOException e) {
+            System.out.println("Peringatan: Gagal menulis log transaksi ke file. " + e.getMessage());
+        }
     }
 }
- 

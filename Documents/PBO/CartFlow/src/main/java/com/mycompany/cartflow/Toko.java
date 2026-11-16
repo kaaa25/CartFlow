@@ -1,36 +1,47 @@
 package com.mycompany.cartflow;
- 
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Scanner;
 
 public class Toko {
- 
+
+    public static final String FILE_DATA = "data_cartflow.dat";
+
     private String nama;
 
-    // COMPOSITION
     private Gudang gudang;
- 
+
     // AGGREGATION
     private ArrayList<Barang> daftarBarang;
     private HashMap<String, Anggota> dataAnggota;
- 
+
     public Toko(String nama) {
         this.nama = nama;
-
         this.gudang = new Gudang("Gudang Utama", 200);
- 
         this.daftarBarang = new ArrayList<>();
-        this.dataAnggota = new HashMap<>();
+        this.dataAnggota = new LinkedHashMap<>(); // urutan sesuai input
     }
+
     public String getNama() {
         return nama;
     }
+
     public void bukaToko() {
         System.out.println("\n=====================================");
         System.out.println("  " + nama + " TELAH DIBUKA");
         System.out.println("=====================================");
         gudang.bukaGudang(getTotalStok());
     }
+
     public int getTotalStok() {
         int total = 0;
         for (Barang barang : daftarBarang) {
@@ -38,15 +49,15 @@ public class Toko {
         }
         return total;
     }
-    public void tambahBarang(Barang barang)throws DataTidakValidException {
- 
+
+    public void tambahBarang(Barang barang) throws DataTidakValidException {
         if (barang == null) {
             throw new DataTidakValidException("Barang tidak boleh null!");
         }
         gudang.cekKapasitas(getTotalStok(), barang.getJumlah());
- 
         daftarBarang.add(barang);
     }
+
     public void lihatSemuaBarang() {
         System.out.println("\n===== DAFTAR BARANG =====");
         if (daftarBarang.isEmpty()) {
@@ -58,12 +69,16 @@ public class Toko {
             daftarBarang.get(i).tampilkanInfoBarang();
         }
     }
+
     public void cariBarang(String kataKunci)
-            throws DataTidakDitemukanException {
+            throws DataTidakValidException, DataTidakDitemukanException {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            throw new DataTidakValidException("Kata kunci tidak boleh kosong!");
+        }
+        String kunci = kataKunci.trim().toLowerCase();
         boolean ditemukan = false;
         for (Barang barang : daftarBarang) {
-            if (barang.getNama().toLowerCase()
-                    .contains(kataKunci.toLowerCase())) {
+            if (barang.getNama().toLowerCase().contains(kunci)) {
                 barang.tampilkanInfoBarang();
                 ditemukan = true;
             }
@@ -72,11 +87,11 @@ public class Toko {
             throw new DataTidakDitemukanException("Barang tidak ditemukan!");
         }
     }
-    public void cariBarang(int harga)
-            throws DataTidakDitemukanException {
+
+    public void cariBarang(int harga) throws DataTidakDitemukanException {
         boolean ditemukan = false;
         for (Barang barang : daftarBarang) {
-            if (barang.getHargaBarang() == harga) {
+            if (barang.getHarga() == harga) {
                 barang.tampilkanInfoBarang();
                 ditemukan = true;
             }
@@ -85,62 +100,59 @@ public class Toko {
             throw new DataTidakDitemukanException("Barang tidak ditemukan!");
         }
     }
-    public Barang getBarang(int index)throws DataTidakDitemukanException {
+
+    public Barang getBarang(int index) throws DataTidakDitemukanException {
         if (index < 0 || index >= daftarBarang.size()) {
             throw new DataTidakDitemukanException("Nomor barang tidak ditemukan!");
         }
         return daftarBarang.get(index);
     }
+
     public int getJumlahBarang() {
         return daftarBarang.size();
     }
-    public int getTotalHarga() {
-        int total = 0;
+
+    public long getTotalHarga() {
+        long total = 0;
         for (Barang barang : daftarBarang) {
             total += barang.getTotalHarga();
         }
         return total;
     }
 
-    public void tambahAnggota(Anggota anggota)throws DataTidakValidException {
+    public void tambahAnggota(Anggota anggota) throws DataTidakValidException {
         if (anggota == null) {
             throw new DataTidakValidException("Anggota tidak boleh null!");
-        }
-        if (anggota.getId().trim().isEmpty()
-                || anggota.getNama().trim().isEmpty()) {
-            throw new DataTidakValidException("ID dan nama tidak boleh kosong!");
         }
         if (dataAnggota.containsKey(anggota.getId())) {
             throw new DataTidakValidException("ID anggota sudah terdaftar!");
         }
         dataAnggota.put(anggota.getId(), anggota);
     }
+
     public void ubahNamaAnggota(String id, String namaBaru)
             throws DataTidakValidException, DataTidakDitemukanException {
         Anggota anggota = getAnggota(id);
-        if (namaBaru.trim().isEmpty()) {
-            throw new DataTidakValidException("Nama tidak boleh kosong!");
-        }
-        anggota.setNama(namaBaru);
+        anggota.setNama(namaBaru); // validasi ada di Anggota
     }
-    public Anggota getAnggota(String id)
-            throws DataTidakDitemukanException {
-        if (!dataAnggota.containsKey(id)) {
+
+    public Anggota getAnggota(String id) throws DataTidakDitemukanException {
+        Anggota anggota = (id == null) ? null : dataAnggota.get(id.trim());
+        if (anggota == null) {
             throw new DataTidakDitemukanException("Anggota tidak ditemukan!");
         }
-        return dataAnggota.get(id);
+        return anggota;
     }
-    public void cariAnggota(String id)
-            throws DataTidakDitemukanException {
+
+    public void cariAnggota(String id) throws DataTidakDitemukanException {
         getAnggota(id).tampilkanInfo();
     }
-    public void hapusAnggota(String id)
-            throws DataTidakDitemukanException {
-        if (!dataAnggota.containsKey(id)) {
-            throw new DataTidakDitemukanException("Anggota tidak ditemukan!");
-        }
-        dataAnggota.remove(id);
+
+    public void hapusAnggota(String id) throws DataTidakDitemukanException {
+        Anggota anggota = getAnggota(id);
+        dataAnggota.remove(anggota.getId());
     }
+
     public void lihatSemuaAnggota() {
         System.out.println("\n===== DAFTAR ANGGOTA =====");
         if (dataAnggota.isEmpty()) {
@@ -150,6 +162,73 @@ public class Toko {
         System.out.println("Jumlah anggota: " + dataAnggota.size());
         for (Anggota anggota : dataAnggota.values()) {
             anggota.tampilkanInfo();
+        }
+    }
+
+    //FILE I/O
+
+    //SERIALIZATION
+    public void simpanDataKeFile() {
+        try (ObjectOutputStream mesinPembeku =
+                new ObjectOutputStream(new FileOutputStream(FILE_DATA))) {
+
+            // Seluruh ArrayList dan HashMap dibekukan sekaligus
+            mesinPembeku.writeObject(this.daftarBarang);
+            mesinPembeku.writeObject(this.dataAnggota);
+
+            System.out.println("-> [SYSTEM LOG] Data berhasil disimpan (Serialization) ke "
+                    + FILE_DATA + " | Barang: " + daftarBarang.size()
+                    + ", Anggota: " + dataAnggota.size());
+        } catch (IOException e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+
+    //DESERIALIZATION
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        File fileData = new File(FILE_DATA);
+        if (!fileData.exists()) {
+            System.out.println("-> [SYSTEM LOG] File " + FILE_DATA + " belum ada (pertama kali dijalankan).");
+            return false;
+        }
+
+        try (ObjectInputStream mesinPembangkit =
+                new ObjectInputStream(new FileInputStream(fileData))) {
+
+            ArrayList<Barang> barangMuat = (ArrayList<Barang>) mesinPembangkit.readObject();
+            HashMap<String, Anggota> anggotaMuat =
+                    (HashMap<String, Anggota>) mesinPembangkit.readObject();
+
+            this.daftarBarang = barangMuat;
+            this.dataAnggota = anggotaMuat;
+
+            Barang.sinkronkanTotal(this.daftarBarang.size());
+
+            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization) dari "
+                    + FILE_DATA + " | Barang: " + daftarBarang.size()
+                    + ", Anggota: " + dataAnggota.size());
+            return true;
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
+            return false;
+        }
+    }
+
+    //FILE I/O TEKS (membaca log)
+    public void bacaLogTransaksi() {
+        System.out.println("\n--- Riwayat Log Transaksi ---");
+        File fileLog = new File(TransaksiPembelian.FILE_LOG);
+        if (!fileLog.exists()) {
+            System.out.println("Belum ada log transaksi.");
+            return;
+        }
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Gagal membuka file log.");
         }
     }
 }

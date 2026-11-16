@@ -1,40 +1,34 @@
 package com.mycompany.cartflow;
 
 // Subclass 2 (Celana)
+public class Celana extends Barang implements DapatDikemas, BisaDiberiLabel {
 
-import com.mycompany.DapatDikemas;
-import com.mycompany.cartflow.BisaDiberiLabel;
-
-public class Celana extends Barang implements DapatDikemas, BisaDiberiLabel{
+    private static final long serialVersionUID = 1L;
 
     private int ukuranCelana;
     private String model;
 
-    public Celana(String nama, int harga, int jumlah, int ukuranCelana, String model) {
+    public Celana(String nama, int harga, int jumlah, int ukuranCelana, String model)
+            throws DataTidakValidException {
         super(nama, harga, jumlah);
         setUkuranCelana(ukuranCelana);
         setModel(model);
     }
+
     public int getUkuranCelana() {
         return this.ukuranCelana;
     }
-    public void setUkuranCelana(int ukuranCelana) {
-        if (ukuranCelana <= 0) {
-            System.out.println("Ukuran celana tidak valid.");
-            this.ukuranCelana = 1;
-        } else {
-            this.ukuranCelana = ukuranCelana;
-        }
+
+    public void setUkuranCelana(int ukuranCelana) throws DataTidakValidException {
+        this.ukuranCelana = validasiPositif(ukuranCelana, "Ukuran celana");
     }
+
     public String getModel() {
         return this.model;
     }
-    public void setModel(String model) {
-        if (model == null || model.trim().isEmpty()) {
-            this.model = "Tidak diketahui";
-        } else {
-            this.model = model;
-        }
+
+    public void setModel(String model) throws DataTidakValidException {
+        this.model = validasiTeks(model, "Model celana");
     }
 
     @Override
@@ -42,16 +36,19 @@ public class Celana extends Barang implements DapatDikemas, BisaDiberiLabel{
         super.tampilkanInfoBarang();
         System.out.printf("  -> Kategori: Celana | Ukuran: %d | Model: %s%n", this.ukuranCelana, this.model);
     }
+
     @Override
-    public void prosesLayanan(){
+    public void prosesLayanan() {
         System.out.println("[Layanan Celana] " + getNama() + " dipasang hanger khusus celana.");
     }
+
     @Override
-    public void kemasBarang(){
-        System.out.println("Celana sedang dikemaas.");
+    public void kemasBarang() {
+        System.out.println("Celana " + getNama() + " sedang dikemas.");
     }
+
     @Override
-    public void beriLabel(){
+    public void beriLabel() {
         System.out.println("Label kategori Celana dipasang pada " + getNama() + ".");
     }
 }
