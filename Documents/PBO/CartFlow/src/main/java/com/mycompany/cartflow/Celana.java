@@ -38,6 +38,12 @@ public class Celana extends Barang implements DapatDikemas, BisaDiberiLabel {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("[Celana] %s | Ukuran: %d | Model: %s",
+                super.getInfoTeks(), this.ukuranCelana, this.model);
+    }
+
+    @Override
     public void prosesLayanan() {
         System.out.println("[Layanan Celana] " + getNama() + " dipasang hanger khusus celana.");
     }

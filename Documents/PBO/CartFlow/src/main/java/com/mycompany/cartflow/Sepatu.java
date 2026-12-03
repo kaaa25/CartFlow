@@ -41,6 +41,12 @@ public class Sepatu extends Barang implements DapatDikemas, BisaDiberiLabel {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("[Sepatu] %s | Ukuran: %d | Merek: %s",
+                super.getInfoTeks(), this.ukuranSepatu, this.merek);
+    }
+
+    @Override
     public void prosesLayanan() {
         System.out.println("[Layanan Sepatu] " + getNama() + " dimasukkan ke dalam kotak sepatu eksklusif.");
     }

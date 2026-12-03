@@ -38,6 +38,12 @@ public class Baju extends Barang implements DapatDikemas, BisaDiberiLabel {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("[Baju] %s | Ukuran: %s | Warna: %s",
+                super.getInfoTeks(), this.ukuran, this.warna);
+    }
+
+    @Override
     public void prosesLayanan() {
         System.out.println("[Layanan Baju] " + getNama() + " siap dilipat dan dikemas dalam plastik pembungkus.");
     }

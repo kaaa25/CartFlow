@@ -92,5 +92,10 @@ public abstract class Barang implements Serializable {
                 this.nama, this.harga, this.jumlah, getTotalHarga());
     }
 
+    // BARU (Modul 13): info dalam bentuk String agar bisa ditampilkan di GUI (TextArea)
+    public String getInfoTeks() {
+        return String.format("%s | Harga: Rp%,d | Stok: %d", nama, harga, jumlah);
+    }
+
     public abstract void prosesLayanan();
 }

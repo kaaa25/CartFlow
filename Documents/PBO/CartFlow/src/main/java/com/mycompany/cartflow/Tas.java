@@ -38,6 +38,12 @@ public class Tas extends Barang implements DapatDikemas, BisaDiberiLabel {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("[Tas] %s | Bahan: %s | Kapasitas: %d Liter",
+                super.getInfoTeks(), this.bahan, this.kapasitasLiter);
+    }
+
+    @Override
     public void prosesLayanan() {
         System.out.println("[Layanan Tas] " + getNama() + " dilapisi dustbag pelindung debu.");
     }

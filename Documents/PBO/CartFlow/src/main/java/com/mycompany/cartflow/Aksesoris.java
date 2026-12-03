@@ -28,6 +28,12 @@ public class Aksesoris extends Barang implements DapatDikemas, BisaDiberiLabel {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("[Aksesoris] %s | Jenis: %s",
+                super.getInfoTeks(), this.jenisAksesoris);
+    }
+
+    @Override
     public void prosesLayanan() {
         System.out.println("[Layanan Aksesoris] " + getNama() + " dimasukkan ke dalam kantong beludru cantik.");
     }

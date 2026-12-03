@@ -120,6 +120,53 @@ public class Toko {
         return total;
     }
 
+    // ===== BARU (Modul 13): method helper untuk GUI =====
+
+    // Seluruh daftar barang sebagai String untuk ditampilkan di TextArea
+    public String getSemuaBarangTeks() {
+        if (daftarBarang.isEmpty()) {
+            return "Belum ada barang di toko.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarBarang.size(); i++) {
+            sb.append(i + 1).append(". ")
+                    .append(daftarBarang.get(i).getInfoTeks())
+                    .append("\n");
+        }
+        return sb.toString();
+    }
+
+    // Pencarian real-time (Live Search) untuk KeyEvent di GUI
+    public String cariBarangLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaBarangTeks();
+        }
+        String kunci = kataKunci.trim().toLowerCase();
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (Barang barang : daftarBarang) {
+            if (barang.getNama().toLowerCase().contains(kunci)) {
+                sb.append(nomor++).append(". ")
+                        .append(barang.getInfoTeks())
+                        .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada barang yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
+
+    public int getJumlahAnggota() {
+        return dataAnggota.size();
+    }
+
+    public int getKapasitasGudang() {
+        return gudang.getKapasitas();
+    }
+
+    // ===== AKHIR TAMBAHAN MODUL 13 =====
+
     public void tambahAnggota(Anggota anggota) throws DataTidakValidException {
         if (anggota == null) {
             throw new DataTidakValidException("Anggota tidak boleh null!");
