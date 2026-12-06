@@ -28,7 +28,7 @@ public class Toko {
         this.nama = nama;
         this.gudang = new Gudang("Gudang Utama", 200);
         this.daftarBarang = new ArrayList<>();
-        this.dataAnggota = new LinkedHashMap<>(); // urutan sesuai input
+        this.dataAnggota = new LinkedHashMap<>();
     }
 
     public String getNama() {
@@ -120,9 +120,6 @@ public class Toko {
         return total;
     }
 
-    // ===== BARU (Modul 13): method helper untuk GUI =====
-
-    // Seluruh daftar barang sebagai String untuk ditampilkan di TextArea
     public String getSemuaBarangTeks() {
         if (daftarBarang.isEmpty()) {
             return "Belum ada barang di toko.";
@@ -165,7 +162,68 @@ public class Toko {
         return gudang.getKapasitas();
     }
 
-    // ===== AKHIR TAMBAHAN MODUL 13 =====
+    public void setNama(String namaBaru) throws DataTidakValidException {
+        if (namaBaru == null || namaBaru.trim().length() < 3) {
+            throw new DataTidakValidException("Nama toko minimal 3 karakter!");
+        }
+        this.nama = namaBaru.trim();
+    }
+
+    public ArrayList<Barang> getDaftarBarang() {
+        return daftarBarang;
+    }
+
+    public ArrayList<Anggota> getDaftarAnggota() {
+        return new ArrayList<>(dataAnggota.values());
+    }
+
+    // Validasi aturan bisnis (keunikan ID)
+    public boolean isIdTerdaftar(String id) {
+        return id != null && dataAnggota.containsKey(id.trim());
+    }
+
+    public Barang cariBarangObjek(String namaBarang) throws DataTidakDitemukanException {
+        for (Barang barang : daftarBarang) {
+            if (barang.getNama().equalsIgnoreCase(namaBarang.trim())) {
+                return barang;
+            }
+        }
+        throw new DataTidakDitemukanException(
+                "Barang dengan nama '" + namaBarang.trim() + "' tidak terdaftar di toko.");
+    }
+
+    public void hapusBarang(int index) throws DataTidakDitemukanException {
+        getBarang(index);
+        daftarBarang.remove(index);
+        Barang.sinkronkanTotal(daftarBarang.size());
+    }
+
+    // Restock
+    public void tambahStok(int index, int banyak)
+            throws DataTidakValidException, DataTidakDitemukanException {
+        Barang barang = getBarang(index);
+        if (banyak <= 0) {
+            throw new DataTidakValidException("Jumlah tambahan harus lebih dari 0!");
+        }
+        gudang.cekKapasitas(getTotalStok(), banyak);
+        barang.setJumlah(barang.getJumlah() + banyak);
+    }
+
+    public String bacaLogTransaksiTeks() {
+        File fileLog = new File(TransaksiPembelian.FILE_LOG);
+        if (!fileLog.exists()) {
+            return "Belum ada catatan transaksi pada " + TransaksiPembelian.FILE_LOG + ".";
+        }
+        StringBuilder sb = new StringBuilder();
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+        } catch (FileNotFoundException e) {
+            return "Gagal membaca file log: " + e.getMessage();
+        }
+        return sb.toString();
+    }
 
     public void tambahAnggota(Anggota anggota) throws DataTidakValidException {
         if (anggota == null) {
@@ -180,7 +238,7 @@ public class Toko {
     public void ubahNamaAnggota(String id, String namaBaru)
             throws DataTidakValidException, DataTidakDitemukanException {
         Anggota anggota = getAnggota(id);
-        anggota.setNama(namaBaru); // validasi ada di Anggota
+        anggota.setNama(namaBaru);
     }
 
     public Anggota getAnggota(String id) throws DataTidakDitemukanException {
@@ -219,7 +277,6 @@ public class Toko {
         try (ObjectOutputStream mesinPembeku =
                 new ObjectOutputStream(new FileOutputStream(FILE_DATA))) {
 
-            // Seluruh ArrayList dan HashMap dibekukan sekaligus
             mesinPembeku.writeObject(this.daftarBarang);
             mesinPembeku.writeObject(this.dataAnggota);
 
@@ -262,7 +319,7 @@ public class Toko {
         }
     }
 
-    //FILE I/O TEKS (membaca log)
+    //FILE I/O TEKS
     public void bacaLogTransaksi() {
         System.out.println("\n--- Riwayat Log Transaksi ---");
         File fileLog = new File(TransaksiPembelian.FILE_LOG);

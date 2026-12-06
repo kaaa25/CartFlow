@@ -1,6 +1,7 @@
 package com.mycompany.cartflow;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 // Superclass
 public abstract class Barang implements Serializable {
@@ -12,6 +13,10 @@ public abstract class Barang implements Serializable {
     private String nama;
     private int harga;
     private int jumlah;
+
+    private LocalDate tanggalMasuk;
+    private String catatan;
+    private boolean unggulan;
 
     public Barang(String nama, int harga, int jumlah) throws DataTidakValidException {
         setNama(nama);
@@ -92,10 +97,41 @@ public abstract class Barang implements Serializable {
                 this.nama, this.harga, this.jumlah, getTotalHarga());
     }
 
-    // BARU (Modul 13): info dalam bentuk String agar bisa ditampilkan di GUI (TextArea)
     public String getInfoTeks() {
         return String.format("%s | Harga: Rp%,d | Stok: %d", nama, harga, jumlah);
     }
 
+    public LocalDate getTanggalMasuk() {
+        return tanggalMasuk;
+    }
+
+    public void setTanggalMasuk(LocalDate tanggalMasuk) {
+        this.tanggalMasuk = tanggalMasuk;
+    }
+
+    public String getCatatan() {
+        return (catatan == null || catatan.isBlank()) ? "-" : catatan;
+    }
+
+    public void setCatatan(String catatan) {
+        this.catatan = catatan;
+    }
+
+    public boolean isUnggulan() {
+        return unggulan;
+    }
+
+    public void setUnggulan(boolean unggulan) {
+        this.unggulan = unggulan;
+    }
+
+    //Detail lengkap untuk ditampilkan di Alert
+    public String getDetailLengkap() {
+        String tgl = (tanggalMasuk != null) ? tanggalMasuk.toString() : "-";
+        return getInfoTeks()
+                + "\nTanggal Masuk : " + tgl
+                + "\nBarang Unggulan: " + (unggulan ? "Ya" : "Tidak")
+                + "\nCatatan       : " + getCatatan();
+    }
     public abstract void prosesLayanan();
 }

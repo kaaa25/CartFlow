@@ -2,3 +2,4 @@
 [2026-11-16 14:02:39] Pembeli: Ika (23002) | Barang: Sneakers Putih | Jumlah: 1 | Total: Rp350000
 [2026-11-16 14:24:59] Pembeli: Revan (23001) | Barang: Kemeja Flanel | Jumlah: 2 | Total: Rp300000
 [2026-11-16 14:25:13] Pembeli: Ika (23002) | Barang: Sneakers Putih | Jumlah: 1 | Total: Rp350000
+[2026-12-06 17:33:44] Pembeli: Ika (23002) | Barang: Jeans Cargo | Jumlah: 1 | Total: Rp200000
